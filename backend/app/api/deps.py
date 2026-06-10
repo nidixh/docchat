@@ -10,6 +10,7 @@ from app.core.errors import UnauthorizedError
 from app.core.security import decode_access_token
 from app.database import get_db
 from app.models import User
+from app.services.llm import LLMProvider, get_provider
 
 # auto_error=False so missing credentials flow through our error envelope
 # instead of FastAPI's default HTTPException shape.
@@ -33,3 +34,11 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_llm_provider() -> LLMProvider:
+    """Provide the active LLM backend; a dependency so tests can inject a fake."""
+    return get_provider()
+
+
+Llm = Annotated[LLMProvider, Depends(get_llm_provider)]

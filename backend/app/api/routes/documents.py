@@ -5,12 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, File, UploadFile, status
 from sqlalchemy import select
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, Llm
 from app.config import get_settings
 from app.core.errors import NotFoundError, PayloadTooLargeError
 from app.models import Document
 from app.schemas.document import DocumentRead
-from app.services import storage
+from app.services import rag, storage
 from app.services.extraction import extract_text, validate_extension
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -38,18 +38,20 @@ def get_owned_document(db: DbSession, user_id: int, document_id: int) -> Documen
     status_code=status.HTTP_201_CREATED,
     summary="Upload a document",
     description="Upload a .txt, .md, or .pdf file (max 5 MB by default). The "
-    "file is stored and its text extracted for retrieval. Returns the "
-    "document's metadata.",
+    "file is stored and its text is chunked and embedded for retrieval. "
+    "Returns the document's metadata.",
     responses={
         413: {"description": "File exceeds the size limit"},
         415: {"description": "Unsupported file type"},
         422: {"description": "File contains no extractable text"},
+        503: {"description": "Embedding provider unavailable"},
     },
 )
 async def upload_document(
     file: Annotated[UploadFile, File(description="The document to upload.")],
     current_user: CurrentUser,
     db: DbSession,
+    llm: Llm,
 ) -> Document:
     """Validate, store, and index an uploaded file."""
     settings = get_settings()
@@ -63,19 +65,21 @@ async def upload_document(
             f"File exceeds the {limit_mb:g} MB limit", code="FILE_TOO_LARGE"
         )
 
-    # Extract eagerly so unusable files are rejected before anything persists.
-    extract_text(data, filename)
+    text = extract_text(data, filename)
 
-    stored_path = storage.save_upload(data, current_user.id, filename)
+    # Embed BEFORE persisting anything: if the provider is down (503) the
+    # upload fails atomically with no orphaned file or half-indexed row.
     document = Document(
         owner_id=current_user.id,
         filename=filename,
-        stored_path=stored_path,
+        stored_path="",
         content_type=content_type,
         size_bytes=len(data),
-        embedding_model="",  # set when chunks are embedded (RAG indexing)
+        embedding_model="",
     )
-    db.add(document)
+    await rag.index_document(db, document, text, llm)
+
+    document.stored_path = storage.save_upload(data, current_user.id, filename)
     db.commit()
     db.refresh(document)
     return document
