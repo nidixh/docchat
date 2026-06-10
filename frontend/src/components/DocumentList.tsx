@@ -61,8 +61,8 @@ export function DocumentList({
             >
               <p className="truncate text-sm font-medium text-slate-800">{doc.filename}</p>
               <p className="text-xs text-slate-500">
-                {formatBytes(doc.size_bytes)} · {doc.chunk_count} chunks ·{' '}
-                {formatDate(doc.created_at)}
+                {formatBytes(doc.size_bytes)} · {doc.chunk_count}{' '}
+                {doc.chunk_count === 1 ? 'chunk' : 'chunks'} · {formatDate(doc.created_at)}
               </p>
             </button>
             <button

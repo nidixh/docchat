@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChatPanel } from '../components/ChatPanel'
 import { DocumentList } from '../components/DocumentList'
 import { UploadButton } from '../components/UploadButton'
 import { Button } from '../components/ui/Button'
@@ -52,14 +53,9 @@ export function WorkspacePage() {
           />
         </aside>
 
-        <main className="min-h-[50vh] flex-1">
+        <main className="flex min-h-[50vh] flex-1 flex-col lg:h-[calc(100vh-7rem)]">
           {selected ? (
-            <div className="flex h-full items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-              <p className="text-sm text-slate-500">
-                Chat about <span className="font-semibold">{selected.filename}</span> coming
-                next.
-              </p>
-            </div>
+            <ChatPanel document={selected} />
           ) : (
             <EmptyState
               title="Select a document"
