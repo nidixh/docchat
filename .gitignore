@@ -23,6 +23,7 @@ backend/uploads/
 node_modules/
 dist/
 *.local
+*.tsbuildinfo
 
 # Editor / OS
 .vscode/
