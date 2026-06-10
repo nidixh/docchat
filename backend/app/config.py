@@ -27,7 +27,9 @@ class Settings(BaseSettings):
     gemini_embed_model: str = "gemini-embedding-001"
 
     # Auth
-    jwt_secret: str = "change-me"
+    # HS256 wants >= 32 bytes of key material; the placeholder is long enough
+    # to be valid but obviously not a real secret.
+    jwt_secret: str = "change-me-to-a-random-32-byte-or-longer-secret"
     jwt_expires_minutes: int = 60
 
     # Storage

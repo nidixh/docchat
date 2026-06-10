@@ -49,12 +49,12 @@ class UnsupportedMediaTypeError(AppError):
 
 
 class PayloadTooLargeError(AppError):
-    status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
     code = "PAYLOAD_TOO_LARGE"
 
 
 class UnprocessableError(AppError):
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
     code = "UNPROCESSABLE"
 
 
@@ -83,7 +83,7 @@ def register_error_handlers(app: FastAPI) -> None:
         location = ".".join(str(part) for part in first.get("loc", []))
         message = first.get("msg", "Invalid request")
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": f"{location}: {message}", "code": "VALIDATION_ERROR"},
         )
 
