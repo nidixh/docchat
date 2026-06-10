@@ -12,8 +12,18 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import get_settings
 from app.database import Base, get_db
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def isolated_settings(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, None]:
+    """Point uploads at a per-test temp dir and reset the settings cache."""
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 # StaticPool keeps the single in-memory DB alive across connections within a test.
 test_engine = create_engine(

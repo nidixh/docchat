@@ -42,3 +42,8 @@ class Document(Base):
         cascade="all, delete-orphan",
         order_by="Chunk.idx",
     )
+
+    @property
+    def chunk_count(self) -> int:
+        """Number of indexed chunks; read by the DocumentRead schema."""
+        return len(self.chunks)
