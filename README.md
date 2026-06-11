@@ -12,13 +12,19 @@ swappable to the **Gemini free tier** by changing one environment variable.
 
 ## Screenshots
 
-<!-- Capture these after running locally (instructions in Getting Started):
-     docs/screenshots/login.png      — the sign-in page
-     docs/screenshots/workspace.png  — document list + chat with a streamed answer
-     docs/screenshots/docs.png       — the OpenAPI docs at /docs -->
-| Workspace & streaming chat | Auto-generated API docs |
-|---|---|
-| `docs/screenshots/workspace.png` | `docs/screenshots/docs.png` |
+**Workspace — streamed, source-grounded answers about the selected document:**
+
+![Workspace with streaming chat and source excerpts](docs/screenshots/workspace.png)
+
+**Auto-generated OpenAPI docs (`/docs`) — every schema is a described Pydantic model:**
+
+![OpenAPI documentation](docs/screenshots/docs.png)
+
+<details>
+<summary>Sign-in page</summary>
+
+![Login page](docs/screenshots/login.png)
+</details>
 
 ## Architecture
 
